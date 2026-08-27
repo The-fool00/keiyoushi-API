@@ -1,0 +1,6 @@
+{
+  "name": "Suwayomi Web - Manga & Extension Reader",
+  "description": "Pure Read-Only Yomori Manga API featuring interactive Swagger UI documentation and live system telemetry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
