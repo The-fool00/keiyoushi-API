@@ -4,7 +4,6 @@ import path from 'path';
 import os from 'os';
 import fs from 'fs';
 import swaggerUi from 'swagger-ui-express';
-import { createServer as createViteServer } from 'vite';
 import { extensionManager } from './server/services/extensionRepo';
 import { mangaSourceService } from './server/services/mangaSources';
 import { openApiSpec } from './server/openApiSpec';
@@ -41,26 +40,15 @@ async function startServer() {
     res.json(openApiSpec);
   });
 
-  // Serve Swagger UI on /, /swagger and /api-docs
-  app.use(
-    '/swagger',
-    swaggerUi.serve,
+  // Serve Swagger UI on /
+  app.use('/', swaggerUi.serve);
+  app.get(
+    '/',
     swaggerUi.setup(openApiSpec, {
       customCss: '.swagger-ui .topbar { background-color: #110e24; }',
       customSiteTitle: 'Yomori Manga API - Swagger Documentation',
     })
   );
-  app.use(
-    '/api-docs',
-    swaggerUi.serve,
-    swaggerUi.setup(openApiSpec, {
-      customCss: '.swagger-ui .topbar { background-color: #110e24; }',
-      customSiteTitle: 'Yomori Manga API - Swagger Documentation',
-    })
-  );
-  app.get('/', (req, res) => {
-    res.redirect('/swagger');
-  });
 
   // Helper to retrieve live real disk metrics
   const getRealDiskStats = () => {
@@ -116,7 +104,7 @@ async function startServer() {
 
       const statusPayload = {
         status: 'online',
-        service: 'Yomori Manga API',
+        service: 'keiyoushi API',
         version: 'v1',
         build_id: buildId,
         timestamp: new Date().toISOString(),
@@ -563,18 +551,6 @@ class AsuraScans : MangaThemesia(
     }
   });
 
-  // Vite middleware for development (assets only)
-  if (process.env.NODE_ENV !== 'production') {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'custom',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-  }
-
   // 404 Catch-All Handler for any invalid / non-existent routes
   app.use((req, res) => {
     if (
@@ -593,7 +569,7 @@ class AsuraScans : MangaThemesia(
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Yomori Manga API running on port ${PORT}`);
-    console.log(`Swagger Documentation at http://localhost:${PORT}/swagger`);
+    console.log(`Swagger Documentation at http://localhost:${PORT}/`);
   });
 }
 
