@@ -1,7 +1,7 @@
 export const openApiSpec = {
   openapi: '3.0.3',
   info: {
-    title: 'Yomori Manga API',
+    title: 'Keiyoushi API',
     version: 'v1',
     description: `Production-ready REST API for Keiyoushi manga extension catalogs, source inspection, and live system telemetry.
     
@@ -11,7 +11,7 @@ export const openApiSpec = {
 * **Live System Telemetry**: Full system health, uptime, CPU cores, memory, and disk usage via \`/status\`.
 * **Direct Kotlin Source Inspector**: Direct resolution to upstream Kotlin (\`.kt\`) source files on GitHub.`,
     contact: {
-      name: 'Yomori Manga API Team',
+      name: 'Keiyoushi API Team',
       url: 'https://github.com/keiyoushi/extensions',
     },
     license: {
@@ -249,7 +249,7 @@ Registered Manga Sources:
               'text/plain': {
                 schema: {
                   type: 'string',
-                  example: 'STATUS: ONLINE\nSERVICE: Yomori Manga API (v1)\nUPTIME: process=5985s, vps=60580s\nCPU: 2 cores\nRAM: 0.44GB / 1.86GB (23.84%)\nDISK: 2.81GB / 27.95GB (10.05%)',
+                  example: 'STATUS: ONLINE\nSERVICE: Keiyoushi API (v1)\nBUILD_ID: liacaieha5b2026-08-27T20:55:55.494Z\nTIMESTAMP: 2026-08-27T20:55:55.494Z\n',
                 },
               },
             },
@@ -272,7 +272,7 @@ Registered Manga Sources:
                   type: 'object',
                   properties: {
                     status: { type: 'string', example: 'online' },
-                    service: { type: 'string', example: 'Yomori Manga API' },
+                    service: { type: 'string', example: 'Keiyoushi API' },
                     version: { type: 'string', example: 'v1' },
                     timestamp: { type: 'string', format: 'date-time' },
                   },
@@ -346,46 +346,10 @@ Registered Manga Sources:
         type: 'object',
         properties: {
           status: { type: 'string', example: 'online' },
-          service: { type: 'string', example: 'Yomori Manga API' },
+          service: { type: 'string', example: 'Keiyoushi API' },
           version: { type: 'string', example: 'v1' },
           build_id: { type: 'string', example: 'liacaieha5b2026-08-27T20:55:55.494Z' },
           timestamp: { type: 'string', format: 'date-time' },
-          uptime: {
-            type: 'object',
-            properties: {
-              process_seconds: { type: 'number', example: 5985 },
-              vps_seconds: { type: 'number', example: 60580 },
-            },
-          },
-          cpu: {
-            type: 'object',
-            properties: {
-              cores: { type: 'number', example: 2 },
-              load_average: {
-                type: 'array',
-                items: { type: 'number' },
-                example: [0, 0.01, 0],
-              },
-            },
-          },
-          ram: {
-            type: 'object',
-            properties: {
-              total_gb: { type: 'number', example: 1.86 },
-              free_gb: { type: 'number', example: 1.42 },
-              used_gb: { type: 'number', example: 0.44 },
-              used_percent: { type: 'number', example: 23.84 },
-            },
-          },
-          disk: {
-            type: 'object',
-            properties: {
-              total_gb: { type: 'number', example: 27.95 },
-              free_gb: { type: 'number', example: 25.14 },
-              used_gb: { type: 'number', example: 2.81 },
-              used_percent: { type: 'number', example: 10.05 },
-            },
-          },
         },
       },
       ErrorResponse: {

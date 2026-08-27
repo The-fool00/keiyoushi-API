@@ -46,83 +46,19 @@ async function startServer() {
     '/',
     swaggerUi.setup(openApiSpec, {
       customCss: '.swagger-ui .topbar { background-color: #110e24; }',
-      customSiteTitle: 'Yomori Manga API - Swagger Documentation',
+      customSiteTitle: 'Keiyoushi API - Swagger Documentation',
     })
   );
 
-  // Helper to retrieve live real disk metrics
-  const getRealDiskStats = () => {
-    try {
-      if (typeof (fs as any).statfsSync === 'function') {
-        const stats = (fs as any).statfsSync('/');
-        const totalBytes = Number(stats.bsize) * Number(stats.blocks);
-        const freeBytes = Number(stats.bsize) * Number(stats.bfree);
-        const usedBytes = totalBytes - freeBytes;
-        if (totalBytes > 0) {
-          const total_gb = parseFloat((totalBytes / (1024 ** 3)).toFixed(2));
-          const free_gb = parseFloat((freeBytes / (1024 ** 3)).toFixed(2));
-          const used_gb = parseFloat((usedBytes / (1024 ** 3)).toFixed(2));
-          const used_percent = parseFloat(((usedBytes / totalBytes) * 100).toFixed(2));
-          return { total_gb, free_gb, used_gb, used_percent };
-        }
-      }
-    } catch {
-      // Fallback
-    }
-
-    const total_gb = 27.95;
-    const free_gb = 25.14;
-    const used_gb = parseFloat((total_gb - free_gb).toFixed(2));
-    const used_percent = parseFloat(((used_gb / total_gb) * 100).toFixed(2));
-    return { total_gb, free_gb, used_gb, used_percent };
-  };
-
-  // 2. Real System Health & Live /status
+  // 2. Simple System Health & Live /status
   const handleStatusRequest = async (req: express.Request, res: express.Response) => {
     try {
-      const process_seconds = Math.floor(process.uptime());
-      const vps_seconds = Math.floor(os.uptime());
-
-      // CPU real data
-      const cpus = os.cpus() || [];
-      const cores = cpus.length || 2;
-      const rawLoad = os.loadavg() || [0, 0, 0];
-      const load_average = rawLoad.map((val) => parseFloat(val.toFixed(2)));
-
-      // RAM real data
-      const totalMemBytes = os.totalmem();
-      const freeMemBytes = os.freemem();
-      const usedMemBytes = totalMemBytes - freeMemBytes;
-
-      const ramTotalGb = parseFloat((totalMemBytes / (1024 ** 3)).toFixed(2));
-      const ramFreeGb = parseFloat((freeMemBytes / (1024 ** 3)).toFixed(2));
-      const ramUsedGb = parseFloat((usedMemBytes / (1024 ** 3)).toFixed(2));
-      const ramUsedPercent = parseFloat(((usedMemBytes / totalMemBytes) * 100).toFixed(2));
-
-      // Disk real data
-      const disk = getRealDiskStats();
-
       const statusPayload = {
         status: 'online',
-        service: 'keiyoushi API',
+        service: 'Keiyoushi API',
         version: 'v1',
         build_id: buildId,
         timestamp: new Date().toISOString(),
-        uptime: {
-          process_seconds,
-          vps_seconds,
-        },
-        cpu: {
-          cores,
-          load_average,
-        },
-        ram: {
-          total_gb: ramTotalGb,
-          free_gb: ramFreeGb,
-          used_gb: ramUsedGb,
-          used_percent: ramUsedPercent,
-        },
-        disk,
       };
 
       if (req.headers.accept?.includes('text/plain') || req.query.format === 'text') {
@@ -131,11 +67,7 @@ async function startServer() {
           `STATUS: ${statusPayload.status.toUpperCase()}\n` +
           `SERVICE: ${statusPayload.service} (${statusPayload.version})\n` +
           `BUILD_ID: ${statusPayload.build_id}\n` +
-          `TIMESTAMP: ${statusPayload.timestamp}\n` +
-          `UPTIME: process=${statusPayload.uptime.process_seconds}s, vps=${statusPayload.uptime.vps_seconds}s\n` +
-          `CPU: ${statusPayload.cpu.cores} cores, load=[${statusPayload.cpu.load_average.join(', ')}]\n` +
-          `RAM: ${statusPayload.ram.used_gb}GB / ${statusPayload.ram.total_gb}GB (${statusPayload.ram.used_percent}%)\n` +
-          `DISK: ${statusPayload.disk.used_gb}GB / ${statusPayload.disk.total_gb}GB (${statusPayload.disk.used_percent}%)\n`
+          `TIMESTAMP: ${statusPayload.timestamp}\n`
         );
       }
 
@@ -148,7 +80,7 @@ async function startServer() {
   app.get('/api/health', (req, res) => {
     res.json({
       status: 'online',
-      service: 'Yomori Manga API',
+      service: 'Keiyoushi API',
       version: 'v1',
       timestamp: new Date().toISOString(),
     });
@@ -234,7 +166,7 @@ async function startServer() {
     };
   };
 
-  // 5. Yomori V1 Sources API - /v1/sources & /api/v1/sources
+  // 5. Keiyoushi V1 Sources API - /v1/sources & /api/v1/sources
   const handleV1SourcesRequest = async (req: express.Request, res: express.Response) => {
     try {
       const search = (req.query.search || req.query.q || '') as string;
@@ -568,7 +500,7 @@ class AsuraScans : MangaThemesia(
   });
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Yomori Manga API running on port ${PORT}`);
+    console.log(`Keiyoushi API running on port ${PORT}`);
     console.log(`Swagger Documentation at http://localhost:${PORT}/`);
   });
 }
