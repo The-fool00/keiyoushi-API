@@ -9,6 +9,36 @@ import { mangaSourceService } from './server/services/mangaSources';
 import { openApiSpec } from './server/openApiSpec';
 import { deriveExtensionMetadata } from './server/extensionEngine';
 
+/**
+ * Wraps the Scalar API Reference middleware to inject Vercel Speed Insights
+ */
+function apiReferenceWithSpeedInsights(config: Parameters<typeof apiReference>[0]): express.RequestHandler {
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    // Get the original apiReference middleware
+    const scalarMiddleware = apiReference(config);
+    
+    // Capture the original send function
+    const originalSend = res.send.bind(res);
+    
+    // Override the send function to inject Speed Insights
+    res.send = function (body: any): express.Response {
+      if (typeof body === 'string' && body.includes('</head>')) {
+        // Inject Speed Insights script before closing head tag
+        const speedInsightsScript = `
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>`;
+        body = body.replace('</head>', `${speedInsightsScript}\n</head>`);
+      }
+      return originalSend(body);
+    };
+    
+    // Call the original Scalar middleware
+    scalarMiddleware(req as any, res, next);
+  };
+}
+
 async function startServer() {
   const app = express();
   const PORT = 3000;
@@ -40,10 +70,10 @@ async function startServer() {
     res.json(openApiSpec);
   });
 
-  // Serve Scalar API Reference on /
+  // Serve Scalar API Reference on / with Speed Insights
   app.get(
     '/',
-    apiReference({
+    apiReferenceWithSpeedInsights({
       theme: 'purple',
       spec: {
         content: openApiSpec,
