@@ -3,7 +3,7 @@ import cors from 'cors';
 import path from 'path';
 import os from 'os';
 import fs from 'fs';
-import { apiReference } from '@scalar/express-api-reference';
+import swaggerUi from 'swagger-ui-express';
 import { extensionManager } from './server/services/extensionRepo';
 import { mangaSourceService } from './server/services/mangaSources';
 import { openApiSpec } from './server/openApiSpec';
@@ -40,14 +40,13 @@ async function startServer() {
     res.json(openApiSpec);
   });
 
-  // Serve Scalar API Reference on /
+  // Serve Swagger UI on /
+  app.use('/', swaggerUi.serve);
   app.get(
     '/',
-    apiReference({
-      theme: 'purple',
-      spec: {
-        content: openApiSpec,
-      },
+    swaggerUi.setup(openApiSpec, {
+      customCss: '.swagger-ui .topbar { background-color: #110e24; }',
+      customSiteTitle: 'Keiyoushi API - Swagger Documentation',
     })
   );
 
@@ -502,7 +501,7 @@ class AsuraScans : MangaThemesia(
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Keiyoushi API running on port ${PORT}`);
-    console.log(`API Documentation at http://localhost:${PORT}/`);
+    console.log(`Swagger Documentation at http://localhost:${PORT}/`);
   });
 }
 
