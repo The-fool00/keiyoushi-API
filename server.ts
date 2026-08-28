@@ -42,13 +42,45 @@ async function startServer() {
 
   // Serve Swagger UI on /
   app.use('/', swaggerUi.serve);
-  app.get(
-    '/',
-    swaggerUi.setup(openApiSpec, {
-      customCss: '.swagger-ui .topbar { background-color: #110e24; }',
-      customSiteTitle: 'Keiyoushi API - Swagger Documentation',
-    })
-  );
+  
+  const swaggerSetup = swaggerUi.setup(openApiSpec, {
+    customCss: '.swagger-ui .topbar { background-color: #110e24; }',
+    customSiteTitle: 'Keiyoushi API - Swagger Documentation',
+  });
+
+  app.get('/', (req, res, next) => {
+    const originalSend = res.send;
+    res.send = function (body) {
+      if (typeof body === 'string' && body.includes('swagger-ui-bundle.js')) {
+        const fetchPolyfillFix = `
+<script>
+  // Fix for AI Studio preview environment: "Cannot set property fetch of #<Window> which has only a getter"
+  try {
+    let fetchGetter = Object.getOwnPropertyDescriptor(window, 'fetch');
+    let targetObj = window;
+    if (!fetchGetter) {
+      fetchGetter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(window), 'fetch');
+      targetObj = Object.getPrototypeOf(window);
+    }
+    if (fetchGetter && !fetchGetter.set) {
+      Object.defineProperty(targetObj, 'fetch', {
+        get: fetchGetter.get,
+        set: function(v) { console.warn('Blocked polyfill override of fetch'); },
+        configurable: true,
+        enumerable: fetchGetter.enumerable
+      });
+    }
+  } catch(e) {
+    console.warn('Failed to apply fetch getter fix:', e);
+  }
+</script>`;
+        body = body.replace('<script src="./swagger-ui-bundle.js">', fetchPolyfillFix + '\n<script src="./swagger-ui-bundle.js">');
+      }
+      return originalSend.call(this, body);
+    };
+    
+    swaggerSetup(req, res, next);
+  });
 
   // 2. Simple System Health & Live /status
   const handleStatusRequest = async (req: express.Request, res: express.Response) => {
