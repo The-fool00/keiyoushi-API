@@ -9,7 +9,7 @@ import { mangaSourceService } from './server/services/mangaSources';
 import { openApiSpec } from './server/openApiSpec';
 import { deriveExtensionMetadata } from './server/extensionEngine';
 
-async function startServer() {
+
   const app = express();
   const PORT = 3000;
   const serverStartTime = Date.now();
@@ -531,12 +531,12 @@ class AsuraScans : MangaThemesia(
     res.status(404).type('text/plain').send(`404 Not Found: Cannot ${req.method} ${req.originalUrl}`);
   });
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Keiyoushi API running on port ${PORT}`);
-    console.log(`Swagger Documentation at http://localhost:${PORT}/`);
-  });
-}
+  // Start server if not running on Vercel
+  if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`Keiyoushi API running on port ${PORT}`);
+      console.log(`Swagger Documentation at http://localhost:${PORT}/`);
+    });
+  }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
-});
+export default app;
